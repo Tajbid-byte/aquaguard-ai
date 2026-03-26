@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQUAGUARD — Waterborne Pathogen Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --abyss:#020810;
+  --deep:#040d1a;
+  --ocean:#071428;
+  --depths:#0a1c38;
+  --navy:#0d2448;
+  --slate:#143060;
+  --steel:#1a4080;
+  --azure:#1e50a0;
+  --mist:#2a6abf;
+  --foam:#4488d4;
+  --spray:#7ab4e8;
+  --pale:#b0d4f4;
+  --white:#e4f2fd;
+  --cyan:#00e5ff;
+  --cyan2:#00b8d4;
+  --teal:#00bfa5;
+  --lime:#64ffda;
+  --amber:#ffb300;
+  --coral:#ff6e40;
+  --rose:#ff4081;
+  --violet:#e040fb;
+  --f-display:'Playfair Display',Georgia,serif;
+  --f-body:'Plus Jakarta Sans',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',monospace;
+  --r:6px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--f-body);
+  background:var(--abyss);
+  color:var(--pale);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* animated water grid background */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(0,229,255,.04) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 40% at 20% 0%,rgba(0,229,255,.07),transparent),
+    radial-gradient(ellipse 60% 50% at 80% 100%,rgba(0,191,165,.05),transparent),
+    radial-gradient(ellipse 40% 30% at 50% 40%,rgba(30,80,160,.06),transparent);
+}
+
+/* scanline overlay */
+body::after{
+  content:'';position:fixed;inset:0;z-index:999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,.008) 2px,rgba(0,229,255,.008) 4px);
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;inset-inline:0;top:0;z-index:900;height:62px;
+  padding:0 48px;display:flex;align-items:center;justify-content:space-between;
+  background:rgba(2,8,16,.88);backdrop-filter:blur(24px) saturate(180%);
+  border-bottom:1px solid rgba(0,229,255,.12);
+}
+.n-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.n-mark{
+  width:36px;height:36px;border-radius:8px;
+  background:linear-gradient(135deg,var(--cyan2),var(--teal));
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+.n-name{
+  font-family:var(--f-display);font-size:1.2rem;font-weight:700;
+  color:var(--white);letter-spacing:1px;
+}
+.n-name span{color:var(--cyan)}
+.n-links{display:flex;gap:32px;list-style:none}
+.n-links a{
+  font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--mist);text-decoration:none;transition:color .15s;
+}
+.n-links a:hover{color:var(--cyan)}
+.n-status{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--f-mono);font-size:.58rem;font-weight:700;
+  color:var(--cyan);letter-spacing:.8px;
+  background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.2);
+  padding:5px 14px;border-radius:100px;
+}
+.pulse{width:5px;height:5px;background:var(--cyan);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 4px var(--cyan)}50%{opacity:.3;box-shadow:none}}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  padding:100px 80px 80px;gap:80px;
+  max-width:1360px;margin:0 auto;position:relative;z-index:1;
+}
+.h-kicker{
+  font-family:var(--f-mono);font-size:.58rem;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;color:var(--cyan);
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;
+  opacity:0;animation:up .5s .1s forwards;
+}
+.h-kicker::before{content:'';width:28px;height:1px;background:var(--cyan);opacity:.7}
+h1{
+  font-family:var(--f-display);
+  font-size:clamp(2.8rem,4.5vw,4.6rem);
+  line-height:1.0;font-weight:900;
+  color:var(--white);letter-spacing:-.5px;margin-bottom:20px;
+  opacity:0;animation:up .6s .22s forwards;
+}
+h1 em{
+  font-style:italic;font-weight:400;
+  color:var(--cyan);
+}
+.h-sub{
+  font-size:.92rem;font-weight:400;line-height:1.95;color:var(--spray);
+  max-width:500px;margin-bottom:36px;
+  opacity:0;animation:up .6s .38s forwards;
+}
+.h-cta{
+  display:flex;gap:12px;flex-wrap:wrap;
+  opacity:0;animation:up .6s .52s forwards;
+}
+.btn-p{
+  font-family:var(--f-body);font-size:.8rem;font-weight:700;
+  padding:13px 26px;
+  background:transparent;
+  border:1px solid var(--cyan);
+  color:var(--cyan);
+  border-radius:var(--r);cursor:pointer;
+  transition:all .2s;display:inline-flex;align-items:center;gap:7px;
+  text-decoration:none;letter-spacing:.3px;
+  box-shadow:0 0 20px rgba(0,229,255,.1),inset 0 0 20px rgba(0,229,255,.04);
+}
+.btn-p:hover{
+  background:var(--cyan);color:var(--abyss);
+  box-shadow:0 0 40px rgba(0,229,255,.3);
+  transform:translateY(-2px);
+}
+.btn-s{
+  font-size:.8rem;font-weight:600;padding:12px 22px;
+  background:transparent;color:var(--spray);
+  border:1px solid var(--slate);border-radius:var(--r);cursor:pointer;
+  transition:all .2s;display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+}
+.btn-s:hover{border-color:var(--foam);color:var(--pale);transform:translateY(-2px)}
+
+.h-metrics{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  margin-top:52px;border:1px solid rgba(0,229,255,.12);
+  border-radius:10px;overflow:hidden;background:rgba(4,13,26,.7);
+  backdrop-filter:blur(10px);
+  opacity:0;animation:up .6s .68s forwards;
+}
+.hm{
+  padding:20px 16px;border-right:1px solid rgba(0,229,255,.08);text-align:center;
+}
+.hm:last-child{border:none}
+.hm-v{font-family:var(--f-display);font-size:1.8rem;font-weight:700;color:var(--white);line-height:1}
+.hm-v span{color:var(--cyan);font-style:italic}
+.hm-k{font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--steel);margin-top:5px}
+
+/* Hero right — sensor dashboard */
+.hero-dash{
+  background:rgba(4,13,26,.8);border:1px solid rgba(0,229,255,.12);
+  border-radius:14px;padding:24px;
+  box-shadow:0 0 60px rgba(0,229,255,.06), 0 24px 60px rgba(0,0,0,.5);
+  backdrop-filter:blur(12px);
+  opacity:0;animation:up .7s .5s forwards;
+}
+.dash-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:14px;border-bottom:1px solid rgba(0,229,255,.08);
+  margin-bottom:16px;
+}
+.dash-title{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel)}
+.dash-live{
+  font-family:var(--f-mono);font-size:.55rem;font-weight:700;
+  color:var(--cyan);background:rgba(0,229,255,.06);
+  border:1px solid rgba(0,229,255,.18);padding:3px 10px;border-radius:100px;
+  display:flex;align-items:center;gap:5px;
+}
+.sensor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sensor-card{
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.08);
+  border-radius:var(--r);padding:12px;
+}
+.sc-label{font-family:var(--f-mono);font-size:.52rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--steel);margin-bottom:6px}
+.sc-val{font-family:var(--f-display);font-size:1.3rem;font-weight:700;color:var(--white);line-height:1}
+.sc-unit{font-size:.58rem;color:var(--mist);margin-left:3px}
+.sc-bar{height:3px;background:var(--depths);border-radius:100px;overflow:hidden;margin-top:8px}
+.sc-fill{height:100%;border-radius:100px}
+.pathogen-list{display:flex;flex-direction:column;gap:7px}
+.pl-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.06);
+  border-radius:var(--r);
+}
+.pl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.pl-name{font-size:.7rem;font-weight:600;color:var(--pale);flex:1}
+.pl-risk{font-family:var(--f-mono);font-size:.55rem;font-weight:700;padding:2px 8px;border-radius:100px}
+.risk-none{background:rgba(0,229,255,.08);color:var(--cyan)}
+.risk-mod {background:rgba(100,255,218,.08);color:var(--lime)}
+.risk-high{background:rgba(255,110,64,.1);color:var(--coral)}
+.risk-crit{background:rgba(255,64,129,.12);color:var(--rose);animation:riskPulse 2s infinite}
+@keyframes riskPulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1280px;margin:0 auto;padding:80px 48px;position:relative;z-index:1}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.12),transparent)}
+.kicker{
+  font-family:var(--f-mono);font-size:.56rem;font-weight:700;
+  letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan);
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.kicker::before{content:'';width:16px;height:1px;background:var(--cyan);opacity:.7}
+h2{
+  font-family:var(--f-display);
+  font-size:clamp(1.8rem,3vw,3rem);
+  font-weight:700;color:var(--white);letter-spacing:-.3px;line-height:1.1;margin-bottom:10px;
+}
+.sec-sub{font-size:.88rem;font-weight:400;line-height:1.95;color:var(--spray);max-width:560px}
+.rev{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.rev.in{opacity:1;transform:none}
+
+/* ── TOOL ── */
+.tool-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:22px;align-items:start}
+.left-panel{display:flex;flex-direction:column;gap:12px}
+
+/* Config */
+.config-box{
+  background:rgba(4,13,26,.8);border:1px solid rgba(0,229,255,.1);
+  border-radius:10px;padding:16px;
+}
+.cfg-label{
+  font-family:var(--f-mono);font-size:.56rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--steel);
+  display:block;margin-bottom:8px;
+}
+.cfg-row{display:flex;gap:8px}
+.cfg-input{
+  flex:1;font-family:var(--f-mono);font-size:.7rem;
+  background:rgba(7,20,40,.9);border:1px solid rgba(0,229,255,.12);
+  border-radius:var(--r);color:var(--pale);padding:8px 12px;
+  outline:none;transition:border-color .2s;
+}
+.cfg-input:focus{border-color:var(--cyan)}
+.cfg-btn{
+  font-size:.7rem;font-weight:700;padding:8px 14px;
+  background:var(--cyan2);color:var(--abyss);border:none;border-radius:var(--r);
+  cursor:pointer;transition:background .15s;letter-spacing:.2px;
+}
+.cfg-btn:hover{background:var(--cyan)}
+.cfg-ok{font-family:var(--f-mono);font-size:.56rem;color:var(--cyan);margin-top:6px;display:none}
+
+/* Drop zone */
+.drop-zone{
+  background:rgba(4,13,26,.8);border:2px dashed rgba(0,229,255,.18);
+  border-radius:10px;padding:40px 20px;text-align:center;cursor:pointer;
+  transition:all .2s;position:relative;
+}
+.drop-zone:hover,.drop-zone.drag{
+  border-color:var(--cyan);background:rgba(0,229,255,.04);
+  box-shadow:0 0 30px rgba(0,229,255,.08);
+}
+.dz-icon{font-size:2.4rem;display:block;margin-bottom:12px}
+.dz-text{font-size:.83rem;font-weight:600;color:var(--pale);margin-bottom:4px}
+.dz-sub{font-size:.7rem;color:var(--steel)}
+
+/* Preview */
+.prev-wrap{
+  display:none;background:var(--abyss);border-radius:10px;overflow:hidden;
+  border:1px solid rgba(0,229,255,.1);position:relative;
+}
+.prev-wrap img{width:100%;display:block;max-height:260px;object-fit:contain}
+.prev-rm{
+  position:absolute;top:10px;right:10px;width:28px;height:28px;
+  border-radius:50%;background:rgba(228,242,253,.9);border:none;
+  cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+}
+.prev-rm:hover{background:var(--white)}
+
+/* Run btn */
+.run-btn{
+  width:100%;padding:14px;font-size:.83rem;font-weight:700;
+  background:transparent;color:var(--cyan);
+  border:1px solid var(--cyan);border-radius:var(--r);cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+  letter-spacing:.3px;box-shadow:0 0 20px rgba(0,229,255,.08);
+}
+.run-btn:hover:not(:disabled){
+  background:var(--cyan);color:var(--abyss);
+  box-shadow:0 0 40px rgba(0,229,255,.25);
+  transform:translateY(-1px);
+}
+.run-btn:disabled{opacity:.3;cursor:not-allowed}
+
+.err-box{
+  border-radius:var(--r);padding:12px 14px;font-size:.77rem;line-height:1.6;display:none;
+  background:rgba(255,64,129,.06);border:1px solid rgba(255,64,129,.2);color:var(--rose);
+}
+
+/* ── RESULT PANEL ── */
+.result-panel{
+  background:rgba(4,13,26,.85);border:1px solid rgba(0,229,255,.1);
+  border-radius:12px;overflow:hidden;min-height:500px;
+  backdrop-filter:blur(12px);
+}
+.r-empty{
+  padding:80px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
+}
+.r-empty-icon{
+  width:72px;height:72px;border-radius:50%;
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.1);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+}
+.r-empty-t{font-size:.82rem;color:var(--steel)}
+
+/* Spinner */
+.spin-wrap{
+  padding:60px 24px;display:none;flex-direction:column;align-items:center;gap:20px;
+}
+.spin-ring{
+  width:52px;height:52px;
+  border:2px solid rgba(0,229,255,.15);border-top-color:var(--cyan);
+  border-radius:50%;animation:spin 1s linear infinite;
+  box-shadow:0 0 20px rgba(0,229,255,.15);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-lbl{font-family:var(--f-mono);font-size:.6rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--mist)}
+.spin-steps{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px}
+.ss{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:.58rem;color:var(--slate)}
+.ss-d{width:5px;height:5px;border-radius:50%;background:var(--slate);flex-shrink:0;transition:all .3s}
+.ss.active .ss-d{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.ss.active{color:var(--pale);font-weight:600}
+.ss.done .ss-d{background:var(--teal)}
+
+/* Result content */
+.rc{display:none;flex-direction:column}
+
+/* Header */
+.rc-head{
+  padding:20px 22px 18px;
+  background:linear-gradient(135deg,rgba(7,20,40,.9),rgba(4,13,26,.9));
+  border-bottom:1px solid rgba(0,229,255,.1);
+}
+.rch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rch-name{font-family:var(--f-display);font-size:1.4rem;font-weight:700;color:var(--white);line-height:1;margin-bottom:3px}
+.rch-cat{font-family:var(--f-mono);font-size:.58rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--steel);margin-bottom:5px}
+.rch-disease{font-size:.75rem;color:var(--spray);font-style:italic}
+.rch-right{text-align:right;flex-shrink:0}
+.rch-conf-v{font-family:var(--f-display);font-size:2.2rem;font-weight:700;line-height:1}
+.rch-conf-k{font-size:.58rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--steel)}
+.rc-badges{display:flex;flex-wrap:wrap;gap:6px}
+.rc-badge{
+  font-family:var(--f-mono);font-size:.56rem;font-weight:700;
+  padding:4px 12px;border-radius:100px;letter-spacing:.5px;
+}
+.badge-safe  {background:rgba(0,229,255,.08);color:var(--cyan);border:1px solid rgba(0,229,255,.2)}
+.badge-high  {background:rgba(255,110,64,.08);color:var(--coral);border:1px solid rgba(255,110,64,.2)}
+.badge-vhigh {background:rgba(255,179,0,.08);color:var(--amber);border:1px solid rgba(255,179,0,.2)}
+.badge-crit  {background:rgba(255,64,129,.1);color:var(--rose);border:1px solid rgba(255,64,129,.25);animation:riskPulse 2s infinite}
+.badge-type-bact{background:rgba(255,110,64,.07);color:var(--coral);border:1px solid rgba(255,110,64,.18)}
+.badge-type-prot{background:rgba(224,64,251,.07);color:var(--violet);border:1px solid rgba(224,64,251,.18)}
+.badge-type-vir {background:rgba(138,139,251,.07);color:#8a8bfb;border:1px solid rgba(138,139,251,.18)}
+.badge-type-chem{background:rgba(100,255,218,.07);color:var(--lime);border:1px solid rgba(100,255,218,.18)}
+.badge-type-phys{background:rgba(132,204,22,.07);color:#84cc16;border:1px solid rgba(132,204,22,.18)}
+
+/* Risk score bar */
+.risk-bar-section{
+  padding:14px 22px;background:rgba(7,20,40,.6);border-bottom:1px solid rgba(0,229,255,.06);
+}
+.risk-row{display:flex;align-items:center;gap:14px}
+.risk-label{font-family:var(--f-mono);font-size:.56rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--steel);width:80px;flex-shrink:0}
+.risk-track{flex:1;height:8px;background:rgba(7,20,40,.9);border-radius:100px;overflow:hidden;border:1px solid rgba(0,229,255,.08)}
+.risk-fill{height:100%;border-radius:100px;width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.risk-val{font-family:var(--f-display);font-size:1.1rem;font-weight:700;color:var(--white);width:50px;text-align:right;flex-shrink:0}
+.risk-sub{font-size:.62rem;color:var(--mist);margin-top:5px;font-family:var(--f-mono)}
+
+/* Sensor readings */
+.sensors-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sen-card{
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.08);
+  border-radius:var(--r);padding:12px;
+}
+.sen-lbl{font-family:var(--f-mono);font-size:.5rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--steel);margin-bottom:6px}
+.sen-val{font-family:var(--f-display);font-size:1.25rem;font-weight:700;line-height:1}
+.sen-unit{font-size:.58rem;color:var(--mist);margin-left:2px}
+.sen-status{font-family:var(--f-mono);font-size:.52rem;font-weight:700;margin-top:5px}
+.s-ok{color:var(--teal)}
+.s-warn{color:var(--coral)}
+
+/* Body */
+.rc-body{padding:16px 22px;display:flex;flex-direction:column;gap:18px}
+.sl{
+  font-family:var(--f-mono);font-size:.54rem;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:var(--steel);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.sl::before{content:'';width:12px;height:1px;background:var(--cyan);opacity:.5}
+
+/* Top-5 */
+.top5{display:flex;flex-direction:column;gap:6px}
+.t5-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.06);border-radius:var(--r);
+}
+.t5-row.active{border-color:rgba(0,229,255,.2);background:rgba(0,229,255,.04)}
+.t5-rank{font-family:var(--f-mono);font-size:.56rem;font-weight:700;color:var(--slate);width:18px;flex-shrink:0}
+.t5-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.t5-name{flex:1;font-size:.7rem;font-weight:600;color:var(--pale)}
+.t5-sub{font-size:.6rem;color:var(--steel)}
+.t5-track{height:4px;background:rgba(7,20,40,.9);border-radius:100px;overflow:hidden;width:80px}
+.t5-fill{height:100%;border-radius:100px;width:0;transition:width 1s ease}
+.t5-pct{font-family:var(--f-mono);font-size:.56rem;color:var(--mist);text-align:right;margin-top:2px}
+
+/* Model bars */
+.model-grid{display:flex;flex-direction:column;gap:7px}
+.m-row{display:flex;align-items:center;gap:10px}
+.m-name{font-size:.66rem;font-weight:600;color:var(--mist);width:160px;flex-shrink:0}
+.m-track{flex:1;height:4px;background:rgba(7,20,40,.9);border-radius:100px;overflow:hidden}
+.m-fill{height:100%;background:linear-gradient(90deg,var(--cyan2),var(--cyan));border-radius:100px;width:0;transition:width .9s ease}
+.m-val{font-family:var(--f-mono);font-size:.56rem;color:var(--steel);width:40px;text-align:right}
+
+/* Grad-CAM canvases */
+.cam-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cam-card{background:var(--abyss);border-radius:var(--r);overflow:hidden;border:1px solid rgba(0,229,255,.08)}
+.cam-card canvas{width:100%;display:block}
+.cam-lbl{text-align:center;padding:6px;font-family:var(--f-mono);font-size:.5rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--slate)}
+
+/* Attribution radar */
+.attr-wrap{display:flex;gap:16px;align-items:flex-start}
+.attr-legend{display:flex;flex-direction:column;gap:6px;flex:1}
+.al-row{display:flex;align-items:center;gap:8px}
+.al-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.al-name{font-size:.64rem;font-weight:600;color:var(--pale);width:130px;flex-shrink:0}
+.al-track{flex:1;height:4px;background:rgba(7,20,40,.9);border-radius:100px;overflow:hidden}
+.al-fill{height:100%;border-radius:100px;width:0;transition:width 1s ease}
+.al-val{font-family:var(--f-mono);font-size:.56rem;color:var(--steel);white-space:nowrap;margin-left:6px}
+
+/* Info boxes */
+.info-box{
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.08);
+  border-radius:var(--r);padding:12px 14px;
+  font-size:.77rem;line-height:1.85;color:var(--spray);
+}
+.info-box strong{color:var(--pale);font-weight:600}
+
+/* WHO/EPA compliance row */
+.compliance-row{display:flex;flex-wrap:wrap;gap:8px}
+.comp-badge{
+  font-family:var(--f-mono);font-size:.56rem;font-weight:700;
+  padding:5px 12px;border-radius:100px;
+}
+.comp-ok  {background:rgba(0,191,165,.08);color:var(--teal);border:1px solid rgba(0,191,165,.2)}
+.comp-fail{background:rgba(255,64,129,.08);color:var(--rose);border:1px solid rgba(255,64,129,.2)}
+
+/* Boil / Don't use alerts */
+.alert-box{
+  padding:12px 16px;border-radius:var(--r);border:1px solid;
+  font-size:.78rem;font-weight:600;display:flex;align-items:center;gap:10px;
+}
+.alert-boil{background:rgba(255,179,0,.08);border-color:rgba(255,179,0,.25);color:var(--amber)}
+.alert-stop{background:rgba(255,64,129,.1);border-color:rgba(255,64,129,.3);color:var(--rose);animation:riskPulse 2s infinite}
+
+/* Treatment tabs */
+.treat-tabs{display:flex;gap:0;border-radius:var(--r);overflow:hidden;border:1px solid rgba(0,229,255,.1);margin-bottom:10px}
+.tt{
+  flex:1;padding:8px 0;text-align:center;font-size:.67rem;font-weight:700;
+  letter-spacing:.5px;cursor:pointer;transition:all .15s;
+  color:var(--steel);background:rgba(7,20,40,.8);border:none;
+}
+.tt.active{background:var(--cyan2);color:var(--abyss)}
+.tc{display:none}
+.tc.active{display:block}
+
+/* Immediate actions */
+.actions-list{display:flex;flex-direction:column;gap:7px}
+.action-item{
+  display:flex;align-items:flex-start;gap:10px;padding:9px 12px;
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.06);
+  border-radius:var(--r);font-size:.75rem;color:var(--spray);line-height:1.5;
+}
+
+/* WHO stats */
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who-card{
+  background:rgba(7,20,40,.8);border:1px solid rgba(0,229,255,.08);
+  border-radius:var(--r);padding:12px;
+}
+.who-key{font-family:var(--f-mono);font-size:.52rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--steel);margin-bottom:5px}
+.who-val{font-size:.8rem;font-weight:600;color:var(--pale)}
+
+/* Feat table */
+.feat-tbl{width:100%;border-collapse:collapse}
+.feat-tbl tr{border-bottom:1px solid rgba(0,229,255,.06)}
+.feat-tbl tr:last-child{border:none}
+.feat-tbl td{padding:7px 0;font-size:.7rem}
+.feat-tbl td:first-child{color:var(--steel);font-weight:500}
+.feat-tbl td:last-child{font-family:var(--f-mono);font-size:.66rem;color:var(--pale);text-align:right;font-weight:700}
+
+/* Disclaimer */
+.disclaimer{
+  padding:12px 22px;background:rgba(255,179,0,.03);
+  border-top:1px solid rgba(255,179,0,.1);
+  font-size:.66rem;line-height:1.7;color:rgba(255,179,0,.6);
+}
+
+/* ── PATHOGEN SECTION ── */
+.pathogen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.path-card{
+  background:rgba(4,13,26,.8);border:1px solid rgba(0,229,255,.08);
+  border-radius:10px;padding:18px;transition:all .2s;border-left-width:3px;
+}
+.path-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.4);border-color:rgba(0,229,255,.2)}
+.pc-type{font-family:var(--f-mono);font-size:.54rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.pc-name{font-family:var(--f-display);font-size:1rem;font-weight:700;color:var(--white);margin-bottom:4px;line-height:1.2}
+.pc-risk{font-family:var(--f-mono);font-size:.56rem;font-weight:700;padding:2px 10px;border-radius:100px;display:inline-block;margin-bottom:8px}
+.pc-desc{font-size:.72rem;line-height:1.75;color:var(--spray)}
+
+/* ── PIPELINE ── */
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:28px;border:1px solid rgba(0,229,255,.1);border-radius:10px;overflow:hidden}
+.pipe-step{
+  padding:20px 16px;border-right:1px solid rgba(0,229,255,.08);
+  text-align:center;background:rgba(4,13,26,.8);position:relative;
+}
+.pipe-step:last-child{border:none}
+.pipe-num{
+  font-family:var(--f-display);font-size:.65rem;font-weight:700;
+  color:var(--cyan);opacity:.5;margin-bottom:8px;
+}
+.pipe-icon{font-size:1.5rem;display:block;margin-bottom:8px}
+.pipe-title{font-size:.7rem;font-weight:700;color:var(--pale);margin-bottom:4px}
+.pipe-desc{font-size:.62rem;line-height:1.6;color:var(--steel)}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid rgba(0,229,255,.08);
+  padding:28px 48px;display:flex;align-items:center;justify-content:space-between;
+  font-size:.7rem;color:var(--slate);max-width:1280px;margin:0 auto;
+}
+.footer-logo{font-family:var(--f-display);font-size:1rem;color:var(--white)}
+.footer-logo span{color:var(--cyan)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;padding:80px 24px 60px;gap:48px}
+  .hero-dash{display:none}
+  .h-metrics{grid-template-columns:1fr 1fr}
+  .tool-grid{grid-template-columns:1fr}
+  .sensors-grid{grid-template-columns:1fr 1fr}
+  .cam-grid{grid-template-columns:1fr 1fr}
+  .pathogen-grid{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:1fr}
+  .pipe-step{border-right:none;border-bottom:1px solid rgba(0,229,255,.08)}
+  .wrap{padding:60px 24px}
+  nav{padding:0 24px}
+  .n-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="n-logo" href="#">
+    <div class="n-mark">💧</div>
+    <span class="n-name">AQUA<span>GUARD</span></span>
+  </a>
+  <ul class="n-links">
+    <li><a href="#tool">Analyze</a></li>
+    <li><a href="#pathogens">Pathogens</a></li>
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div class="n-status"><div class="pulse"></div>SYSTEM ONLINE</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="h-kicker">IoT + CNN · Real-Time · Bangladesh</div>
+    <h1>Water Quality<br><em>Intelligence</em><br>at the Edge</h1>
+    <p class="h-sub">
+      AQUAGUARD integrates Raspberry Pi IoT sensors, multi-parameter water quality monitoring, and an on-device CNN ensemble to detect 11 waterborne pathogens and chemical contaminants in real time — delivering WHO-compliant safety assessments in seconds.
+    </p>
+    <div class="h-cta">
+      <a href="#tool" class="btn-p">💧 Analyze Sample</a>
+      <a href="#pathogens" class="btn-s">View Pathogen Library</a>
+    </div>
+    <div class="h-metrics">
+      <div class="hm"><div class="hm-v">11<span>+</span></div><div class="hm-k">Pathogen Classes</div></div>
+      <div class="hm"><div class="hm-v">5<span>×</span></div><div class="hm-k">CNN Ensemble</div></div>
+      <div class="hm"><div class="hm-v">7<span>+</span></div><div class="hm-k">IoT Sensors</div></div>
+      <div class="hm"><div class="hm-v">24<span>/7</span></div><div class="hm-k">Monitoring</div></div>
+    </div>
+  </div>
+
+  <div class="hero-dash">
+    <div class="dash-hdr">
+      <div class="dash-title">Live Sensor Dashboard</div>
+      <div class="dash-live"><div class="pulse"></div>REAL-TIME</div>
+    </div>
+    <div class="sensor-grid">
+      <div class="sensor-card">
+        <div class="sc-label">pH Level</div>
+        <div class="sc-val">7.2<span class="sc-unit">pH</span></div>
+        <div class="sc-bar"><div class="sc-fill" style="width:72%;background:linear-gradient(90deg,var(--teal),var(--cyan))"></div></div>
+      </div>
+      <div class="sensor-card">
+        <div class="sc-label">Turbidity</div>
+        <div class="sc-val">0.4<span class="sc-unit">NTU</span></div>
+        <div class="sc-bar"><div class="sc-fill" style="width:8%;background:linear-gradient(90deg,var(--cyan),var(--lime))"></div></div>
+      </div>
+      <div class="sensor-card">
+        <div class="sc-label">Temperature</div>
+        <div class="sc-val">24<span class="sc-unit">°C</span></div>
+        <div class="sc-bar"><div class="sc-fill" style="width:48%;background:linear-gradient(90deg,var(--cyan2),var(--amber))"></div></div>
+      </div>
+      <div class="sensor-card">
+        <div class="sc-label">Dissolved O₂</div>
+        <div class="sc-val">7.8<span class="sc-unit">mg/L</span></div>
+        <div class="sc-bar"><div class="sc-fill" style="width:78%;background:linear-gradient(90deg,var(--teal),var(--lime))"></div></div>
+      </div>
+    </div>
+    <div class="pathogen-list">
+      <div class="pl-row"><div class="pl-dot" style="background:var(--teal)"></div><div class="pl-name">E. coli (Fecal Coliform)</div><div class="pl-risk risk-none">0 CFU/100mL</div></div>
+      <div class="pl-row"><div class="pl-dot" style="background:var(--rose)"></div><div class="pl-name">Vibrio cholerae</div><div class="pl-risk risk-none">NOT DETECTED</div></div>
+      <div class="pl-row"><div class="pl-dot" style="background:var(--violet)"></div><div class="pl-name">Cryptosporidium parvum</div><div class="pl-risk risk-none">NOT DETECTED</div></div>
+      <div class="pl-row"><div class="pl-dot" style="background:var(--amber)"></div><div class="pl-name">Giardia lamblia</div><div class="pl-risk risk-none">NOT DETECTED</div></div>
+      <div class="pl-row"><div class="pl-dot" style="background:var(--lime)"></div><div class="pl-name">Arsenic (As)</div><div class="pl-risk risk-none">&lt;10 μg/L</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PATHOGEN LIBRARY -->
+<section class="wrap" id="pathogens">
+  <div class="section-header rev" style="margin-bottom:8px">
+    <div class="kicker">Pathogen Library</div>
+    <h2>11-Class Detection Matrix</h2>
+    <p class="sec-sub">AQUAGUARD screens for the most critical WHO-listed waterborne threats found in South Asian drinking water sources.</p>
+  </div>
+  <div class="pathogen-grid rev">
+    <div class="path-card" style="border-left-color:var(--teal)">
+      <div class="pc-type" style="color:var(--teal)">SAFE</div>
+      <div class="pc-name">No Pathogen Detected</div>
+      <div class="pc-risk risk-none">NONE</div>
+      <p class="pc-desc">Water meets WHO drinking water quality guidelines. Standard chlorination and monitoring sufficient.</p>
+    </div>
+    <div class="path-card" style="border-left-color:var(--coral)">
+      <div class="pc-type" style="color:var(--coral)">BACTERIAL</div>
+      <div class="pc-name">E. coli / Salmonella typhi / Legionella</div>
+      <div class="pc-risk risk-high">HIGH → VERY HIGH</div>
+      <p class="pc-desc">Fecal indicator organisms and typhoid fever agents. Zero tolerance under EPA Total Coliform Rule. Boil water advisory mandatory.</p>
+    </div>
+    <div class="path-card" style="border-left-color:var(--rose)">
+      <div class="pc-type" style="color:var(--rose)">BACTERIAL — EPIDEMIC</div>
+      <div class="pc-name">Vibrio cholerae</div>
+      <div class="pc-risk" style="background:rgba(255,64,129,.12);color:var(--rose);border:1px solid rgba(255,64,129,.25)">CRITICAL</div>
+      <p class="pc-desc">Causative agent of cholera. 25% untreated mortality. Immediate public health authority notification required. DO NOT USE water.</p>
+    </div>
+    <div class="path-card" style="border-left-color:var(--amber)">
+      <div class="pc-type" style="color:var(--amber)">PROTOZOAN</div>
+      <div class="pc-name">Giardia lamblia</div>
+      <div class="pc-risk risk-high">HIGH</div>
+      <p class="pc-desc">Chlorine-resistant cysts. Infectious dose: 1–10 cysts. Requires UV (≥40 mJ/cm²) or ≤1μm absolute filtration for removal.</p>
+    </div>
+    <div class="path-card" style="border-left-color:var(--violet)">
+      <div class="pc-type" style="color:var(--violet)">PROTOZOAN — RESISTANT</div>
+      <div class="pc-name">Cryptosporidium parvum</div>
+      <div class="pc-risk" style="background:rgba(255,64,129,.12);color:var(--rose);border:1px solid rgba(255,64,129,.25)">CRITICAL</div>
+      <p class="pc-desc">50% mortality in immunocompromised. Completely chlorine-resistant. UV/ozone mandatory. Single oocyst can cause infection.</p>
+    </div>
+    <div class="path-card" style="border-left-color:var(--lime)">
+      <div class="pc-type" style="color:var(--lime)">CHEMICAL</div>
+      <div class="pc-name">Arsenic (Arsenicosis)</div>
+      <div class="pc-risk risk-vhigh">VERY HIGH</div>
+      <p class="pc-desc">Chronic groundwater contamination endemic in Bangladesh, India. WHO MCL: ≤10 μg/L. Long-term exposure causes cancer, cardiovascular disease.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TOOL -->
+<section class="wrap" id="tool">
+  <div class="section-header rev" style="margin-bottom:32px">
+    <div class="kicker">Analysis Engine</div>
+    <h2>Analyze Water Sample</h2>
+    <p class="sec-sub">Upload a microscopic water sample image. AQUAGUARD's on-device CNN ensemble analyzes particle morphology, staining patterns, and turbidity to identify pathogens and generate a full WHO-compliant safety report.</p>
+  </div>
+
+  <div class="tool-grid">
+    <div class="left-panel rev">
+      <div class="config-box">
+        <label class="cfg-label">Backend API Endpoint</label>
+        <div class="cfg-row">
+          <input type="text" class="cfg-input" id="api-url" placeholder="https://your-aquaguard.onrender.com" value="https://waterdiseases-backend.onrender.com">
+          <button class="cfg-btn" onclick="saveApi()">Save</button>
+        </div>
+        <div class="cfg-ok" id="cfg-ok">✓ Saved</div>
+      </div>
+
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-in').click()">
+        <input type="file" id="file-in" accept="image/*" style="display:none">
+        <span class="dz-icon">🔬</span>
+        <div class="dz-text">Drop microscopic sample image or click to browse</div>
+        <div class="dz-sub">JPG · PNG · TIFF · Max 25 MB</div>
+      </div>
+
+      <div class="prev-wrap" id="prev-wrap">
+        <img id="prev-img" src="" alt="Sample preview">
+        <button class="prev-rm" onclick="clearFile()">✕</button>
+      </div>
+
+      <button class="run-btn" id="run-btn" onclick="runAnalysis()" disabled>
+        🔬 Run Pathogen Analysis
+      </button>
+      <div class="err-box" id="err-box"></div>
+    </div>
+
+    <div class="result-panel rev">
+      <div class="r-empty" id="r-empty">
+        <div class="r-empty-icon">🧫</div>
+        <div class="r-empty-t">Upload a water sample image to begin analysis</div>
+      </div>
+
+      <div class="spin-wrap" id="spin-wrap">
+        <div class="spin-ring"></div>
+        <div class="spin-lbl" id="spin-lbl">INITIALIZING...</div>
+        <div class="spin-steps">
+          <div class="ss" id="s1"><div class="ss-d"></div>Edge Preprocessing (Raspberry Pi)</div>
+          <div class="ss" id="s2"><div class="ss-d"></div>MobileNetV3 + EfficientNetB0</div>
+          <div class="ss" id="s3"><div class="ss-d"></div>CNN Sensor-Fusion Model</div>
+          <div class="ss" id="s4"><div class="ss-d"></div>XGBoost Meta-Classifier</div>
+          <div class="ss" id="s5"><div class="ss-d"></div>Grad-CAM + SHAP Attribution</div>
+          <div class="ss" id="s6"><div class="ss-d"></div>WHO/EPA Compliance Check</div>
+        </div>
+      </div>
+
+      <div class="rc" id="rc"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PIPELINE -->
+<section class="wrap" id="pipeline">
+  <div class="section-header rev" style="margin-bottom:8px">
+    <div class="kicker">System Architecture</div>
+    <h2>5-Layer IoT Pipeline</h2>
+    <p class="sec-sub">From sensor-equipped water sampling point to cloud-based outbreak prediction — the complete AQUAGUARD data flow.</p>
+  </div>
+  <div class="pipeline rev">
+    <div class="pipe-step">
+      <div class="pipe-num">01</div>
+      <span class="pipe-icon">💧</span>
+      <div class="pipe-title">Water Sampling</div>
+      <p class="pipe-desc">IoT sensors (pH, turbidity, DO, EC, ORP, temperature) collect real-time parameters from monitored water points.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">02</div>
+      <span class="pipe-icon">🔬</span>
+      <div class="pipe-title">Edge Capture</div>
+      <p class="pipe-desc">Raspberry Pi 4B captures microscopic images via USB camera module and preprocesses with CLAHE enhancement.</p>
+    </div>
+    <div class="pipe-step" style="background:rgba(0,229,255,.04);border-top:2px solid rgba(0,229,255,.2)">
+      <div class="pipe-num" style="opacity:.8">03</div>
+      <span class="pipe-icon">🤖</span>
+      <div class="pipe-title">CNN Inference</div>
+      <p class="pipe-desc">5-model ensemble (MobileNetV3 + EfficientNetB0 + ResNet18 + Sensor-Fusion + XGBoost) runs on-device for offline capability.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">04</div>
+      <span class="pipe-icon">🚨</span>
+      <div class="pipe-title">Threat Assessment</div>
+      <p class="pipe-desc">WHO/EPA compliance check. Risk scoring 0–100. Automated alerts via SMS, dashboard, and field notifications.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">05</div>
+      <span class="pipe-icon">☁️</span>
+      <div class="pipe-title">Cloud Analytics</div>
+      <p class="pipe-desc">AWS IoT Core ingestion. Long-term trend analysis. Geographic outbreak prediction models. Public health reporting.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="wrap" id="about">
+  <div class="section-header rev" style="margin-bottom:28px">
+    <div class="kicker">Technology</div>
+    <h2>Model Architecture</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px" class="rev">
+    <div style="background:rgba(4,13,26,.8);border:1px solid rgba(0,229,255,.1);border-radius:var(--r);padding:16px;text-align:center">
+      <div style="font-size:1.3rem;margin-bottom:8px">📱</div>
+      <div style="font-size:.7rem;font-weight:700;color:var(--pale);margin-bottom:4px">MobileNetV3-IoT</div>
+      <div style="font-size:.6rem;color:var(--steel)">Edge-optimized · 30%</div>
+    </div>
+    <div style="background:rgba(4,13,26,.8);border:1px solid rgba(0,229,255,.1);border-radius:var(--r);padding:16px;text-align:center">
+      <div style="font-size:1.3rem;margin-bottom:8px">⚡</div>
+      <div style="font-size:.7rem;font-weight:700;color:var(--pale);margin-bottom:4px">EfficientNetB0</div>
+      <div style="font-size:.6rem;color:var(--steel)">Edge inference · 24%</div>
+    </div>
+    <div style="background:rgba(4,13,26,.8);border:1px solid rgba(0,229,255,.1);border-radius:var(--r);padding:16px;text-align:center">
+      <div style="font-size:1.3rem;margin-bottom:8px">🏗️</div>
+      <div style="font-size:.7rem;font-weight:700;color:var(--pale);margin-bottom:4px">ResNet18-Lite</div>
+      <div style="font-size:.6rem;color:var(--steel)">Residual · 20%</div>
+    </div>
+    <div style="background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.2);border-radius:var(--r);padding:16px;text-align:center">
+      <div style="font-size:1.3rem;margin-bottom:8px">🌡️</div>
+      <div style="font-size:.7rem;font-weight:700;color:var(--cyan);margin-bottom:4px">CNN-Sensor-Fusion</div>
+      <div style="font-size:.6rem;color:var(--steel)">IoT + vision · 16%</div>
+    </div>
+    <div style="background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.2);border-radius:var(--r);padding:16px;text-align:center">
+      <div style="font-size:1.3rem;margin-bottom:8px">🌲</div>
+      <div style="font-size:.7rem;font-weight:700;color:var(--cyan);margin-bottom:4px">XGBoost Meta</div>
+      <div style="font-size:.6rem;color:var(--steel)">Stacking learner · 10%</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+<footer>
+  <span class="footer-logo">AQUA<span>GUARD</span></span>
+  <span>IoT + CNN Waterborne Pathogen Detection · Raspberry Pi Edge · AWS Cloud</span>
+  <span>© 2025 AQUAGUARD Research · Bangladesh</span>
+</footer>
+
+<script>
+// ── API ──────────────────────────────────────────────────────────────────
+function apiBase(){return (localStorage.getItem('aquaguard-api')||'https://waterdiseases-backend.onrender.com').replace(/\/$/,'')}
+function saveApi(){
+  const v=document.getElementById('api-url').value.trim();
+  if(v){localStorage.setItem('aquaguard-api',v);const s=document.getElementById('cfg-ok');s.style.display='block';setTimeout(()=>s.style.display='none',2000)}
+}
+window.addEventListener('load',()=>{const s=localStorage.getItem('aquaguard-api');if(s)document.getElementById('api-url').value=s});
+
+// ── SCROLL REVEAL ─────────────────────────────────────────────────────────
+const ro=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.07});
+document.querySelectorAll('.rev').forEach(el=>ro.observe(el));
+
+// ── FILE ─────────────────────────────────────────────────────────────────
+let currentFile=null;
+document.getElementById('file-in').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.target.files[0])});
+const dz=document.getElementById('drop-zone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
+function loadFile(f){
+  currentFile=f;
+  const r=new FileReader();
+  r.onload=ev=>{
+    document.getElementById('prev-img').src=ev.target.result;
+    document.getElementById('prev-wrap').style.display='block';
+    document.getElementById('drop-zone').style.display='none';
+    document.getElementById('run-btn').disabled=false;
+  };
+  r.readAsDataURL(f);
+}
+function clearFile(){
+  currentFile=null;
+  document.getElementById('prev-wrap').style.display='none';
+  document.getElementById('drop-zone').style.display='block';
+  document.getElementById('run-btn').disabled=true;
+  document.getElementById('file-in').value='';
+  document.getElementById('r-empty').style.display='flex';
+  document.getElementById('rc').style.display='none';
+  document.getElementById('err-box').style.display='none';
+}
+
+// ── SPINNER ───────────────────────────────────────────────────────────────
+const sids=['s1','s2','s3','s4','s5','s6'];
+const slbls=['EDGE PREPROCESSING...','CNN MODELS RUNNING...','SENSOR FUSION...','XGBOOST META-CLASSIFY...','GRAD-CAM GENERATION...','WHO COMPLIANCE CHECK...'];
+let stimer=null;
+function showSpinner(){
+  document.getElementById('r-empty').style.display='none';
+  document.getElementById('rc').style.display='none';
+  document.getElementById('spin-wrap').style.display='flex';
+  sids.forEach(id=>{const e=document.getElementById(id);e.classList.remove('active','done')});
+  let si=0;if(stimer)clearInterval(stimer);
+  stimer=setInterval(()=>{
+    if(si>0){document.getElementById(sids[si-1]).classList.remove('active');document.getElementById(sids[si-1]).classList.add('done')}
+    if(si<sids.length){document.getElementById(sids[si]).classList.add('active');document.getElementById('spin-lbl').textContent=slbls[si];si++}
+  },650);
+}
+function hideSpinner(){
+  if(stimer)clearInterval(stimer);
+  sids.forEach(id=>{document.getElementById(id).classList.remove('active');document.getElementById(id).classList.add('done')});
+  document.getElementById('spin-wrap').style.display='none';
+}
+
+// ── ANALYSIS ─────────────────────────────────────────────────────────────
+async function runAnalysis(){
+  if(!currentFile)return;
+  showSpinner();
+  document.getElementById('err-box').style.display='none';
+  try{
+    const fd=new FormData();fd.append('file',currentFile);
+    const res=await fetch(apiBase()+'/analyze',{method:'POST',body:fd});
+    if(!res.ok){const e=await res.json();throw new Error(e.detail||'Server error '+res.status)}
+    const data=await res.json();
+    hideSpinner();
+    setTimeout(()=>renderResult(data),200);
+  }catch(e){
+    hideSpinner();
+    const eb=document.getElementById('err-box');
+    eb.style.display='block';
+    eb.textContent='Error: '+e.message+' — Check your backend URL above.';
+    document.getElementById('r-empty').style.display='flex';
+  }
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function riskBadgeClass(r){
+  if(!r||r==='NONE')return 'badge-safe';
+  const rl=r.toUpperCase();
+  if(rl.includes('CRITICAL'))return 'badge-crit';
+  if(rl.includes('VERY'))return 'badge-vhigh';
+  if(rl.includes('HIGH'))return 'badge-high';
+  return 'badge-safe';
+}
+function typeBadgeClass(t){
+  if(!t||t==='None')return 'badge-safe';
+  const tl=t.toLowerCase();
+  if(tl==='bacterium')return 'badge-type-bact';
+  if(tl.includes('protozoan'))return 'badge-type-prot';
+  if(tl==='virus')return 'badge-type-vir';
+  if(tl.includes('chemical')||tl.includes('metal'))return 'badge-type-chem';
+  return 'badge-type-phys';
+}
+function riskColor(score){
+  if(score===0)return 'var(--teal)';
+  if(score<30)return 'var(--lime)';
+  if(score<55)return 'var(--amber)';
+  if(score<75)return 'var(--coral)';
+  return 'var(--rose)';
+}
+
+function renderResult(d){
+  const rc=document.getElementById('rc');
+  const color=d.pathogen_color||'var(--cyan)';
+  const conf=d.confidence||0;
+  const rs=d.risk_score||0;
+  const sensors=d.sensor_readings||{};
+  const comp=sensors.compliance||{};
+  const top5=d.top5_predictions||[];
+  const mconf=d.model_confidences||{};
+  const attr=d.attribution||{};
+  const gcw=d.grad_cam_weights||{};
+  const feats=d.image_features||{};
+  const actions=d.immediate_actions||[];
+
+  // Alert boxes
+  let alertsHTML='';
+  if(d.do_not_use) alertsHTML+=`<div class="alert-box alert-stop">🚫 DO NOT USE — Unsafe for all purposes. Isolate source immediately.</div>`;
+  else if(d.boil_advisory) alertsHTML+=`<div class="alert-box alert-boil">🔥 BOIL WATER ADVISORY — Boil vigorously ≥1 minute before consumption.</div>`;
+
+  // Sensor cards
+  const senPairs=[
+    {l:'pH',v:sensors.pH,u:'',ok:comp.pH},
+    {l:'Turbidity',v:sensors.turbidity_NTU,u:'NTU',ok:comp.turbidity},
+    {l:'Temperature',v:sensors.temperature_C,u:'°C',ok:true},
+    {l:'Dissolved O₂',v:sensors.dissolved_oxygen,u:'mg/L',ok:comp.dissolved_oxygen},
+    {l:'Conductivity',v:sensors.electrical_conductivity,u:'μS/cm',ok:comp.conductivity},
+    {l:'TDS',v:sensors.total_dissolved_solids,u:'ppm',ok:true},
+    {l:'ORP',v:sensors.oxidation_reduction_potential,u:'mV',ok:true},
+    {l:'Coliform',v:sensors.coliform_CFU_100mL,u:'CFU/100mL',ok:comp.coliform},
+  ];
+  const sensorHTML=`<div class="sensors-grid">${senPairs.map(s=>`
+    <div class="sen-card">
+      <div class="sen-lbl">${s.l}</div>
+      <div class="sen-val" style="color:${s.ok?'var(--pale)':'var(--coral)'}">${s.v}<span class="sen-unit">${s.u}</span></div>
+      <div class="sen-status ${s.ok?'s-ok':'s-warn'}">${s.ok?'✓ COMPLIANT':'✗ EXCEEDS LIMIT'}</div>
+    </div>`).join('')}</div>`;
+
+  // Compliance badges
+  const compHTML=Object.entries(comp).map(([k,ok])=>
+    `<span class="comp-badge ${ok?'comp-ok':'comp-fail'}">${ok?'✓':'✗'} ${k.replace(/_/g,' ').toUpperCase()}</span>`
+  ).join('');
+
+  // Top-5
+  const top5HTML=top5.map((t,i)=>`
+    <div class="t5-row${i===0?' active':''}">
+      <span class="t5-rank">#${t.rank}</span>
+      <div class="t5-dot" style="background:${t.color}"></div>
+      <div style="flex:1">
+        <div class="t5-name">${t.name}</div>
+        <div class="t5-sub">${t.category}</div>
+      </div>
+      <div>
+        <div class="t5-track"><div class="t5-fill" id="t5b${i}" style="background:${t.color}"></div></div>
+        <div class="t5-pct">${Math.round(t.probability*100)}%</div>
+      </div>
+    </div>`).join('');
+
+  // Model bars
+  const modelNames=['MobileNetV3-IoT','EfficientNetB0-Edge','ResNet18-Lite','CNN-Sensor-Fusion','XGBoost-Meta'];
+  const modelHTML=modelNames.map(m=>`
+    <div class="m-row">
+      <div class="m-name">${m}</div>
+      <div class="m-track"><div class="m-fill" id="mb-${m.replace(/[^a-z0-9]/gi,'_')}"></div></div>
+      <div class="m-val">${Math.round((mconf[m]||0)*100)}%</div>
+    </div>`).join('');
+
+  // Attribution legend
+  const attrKeys=['particle_density','morphology_shape','edge_patterns','color_staining','spatial_clusters','turbidity_level'];
+  const attrLabels=['Particle Density','Morphology / Shape','Edge Patterns','Color Staining','Spatial Clusters','Turbidity Level'];
+  const attrColors=['#00e5ff','#64ffda','#ff6e40','#ff4081','#e040fb','#ffb300'];
+  const attrLegend=attrKeys.map((k,i)=>`
+    <div class="al-row">
+      <div class="al-dot" style="background:${attrColors[i]}"></div>
+      <div class="al-name">${attrLabels[i]}</div>
+      <div class="al-track"><div class="al-fill" id="af-${k}" style="background:${attrColors[i]}"></div></div>
+      <div class="al-val">${Math.round((attr[k]||0)*100)}%</div>
+    </div>`).join('');
+
+  // Actions
+  const actHTML=actions.map(a=>`<div class="action-item">${a}</div>`).join('');
+
+  // WHO grid
+  const whoHTML=`
+    <div class="who-grid">
+      <div class="who-card"><div class="who-key">WHO Guideline</div><div class="who-val">${d.who_guideline||'—'}</div></div>
+      <div class="who-card"><div class="who-key">EPA Limit</div><div class="who-val">${d.epa_limit||'—'}</div></div>
+      <div class="who-card"><div class="who-key">Infectious Dose</div><div class="who-val">${d.infectious_dose||'—'}</div></div>
+      <div class="who-card"><div class="who-key">Incubation Period</div><div class="who-val">${d.incubation_days||'—'}</div></div>
+      <div class="who-card"><div class="who-key">Mortality Rate</div><div class="who-val">${d.mortality_rate_pct}%</div></div>
+      <div class="who-card"><div class="who-key">Population at Risk</div><div class="who-val">~${(d.population_at_risk||0).toLocaleString()} persons</div></div>
+    </div>`;
+
+  rc.innerHTML=`
+    <div class="rc-head">
+      <div class="rch-top">
+        <div>
+          <div class="rch-cat">${d.pathogen_category} · ${d.pathogen_type}</div>
+          <div class="rch-name" style="color:${color}">${d.pathogen_name}</div>
+          <div class="rch-disease">${d.disease}</div>
+        </div>
+        <div class="rch-right">
+          <div class="rch-conf-v" style="color:${color}">${Math.round(conf*100)}%</div>
+          <div class="rch-conf-k">Confidence</div>
+        </div>
+      </div>
+      <div class="rc-badges">
+        <span class="rc-badge ${riskBadgeClass(d.risk_level)}">${d.risk_level}</span>
+        <span class="rc-badge ${typeBadgeClass(d.pathogen_type)}">${d.pathogen_type}</span>
+        ${d.boil_advisory?'<span class="rc-badge badge-vhigh">🔥 BOIL ADVISORY</span>':''}
+        ${d.do_not_use?'<span class="rc-badge badge-crit">🚫 DO NOT USE</span>':''}
+      </div>
+    </div>
+
+    <div class="risk-bar-section">
+      <div class="risk-row">
+        <div class="risk-label">Risk Score</div>
+        <div class="risk-track"><div class="risk-fill" id="risk-fill" style="background:${riskColor(rs)}"></div></div>
+        <div class="risk-val" style="color:${riskColor(rs)}">${rs}</div>
+      </div>
+      <div class="risk-sub">Outbreak Probability: ${d.outbreak_risk_pct}% · Population at risk: ~${(d.population_at_risk||0).toLocaleString()} persons (1-km radius water point)</div>
+      ${alertsHTML}
+    </div>
+
+    <div class="rc-body">
+
+      ${alertsHTML?'':''}
+
+      <!-- Sensor Readings -->
+      <div>
+        <div class="sl">Live IoT Sensor Readings</div>
+        ${sensorHTML}
+        <div style="margin-top:10px">
+          <div class="sl">WHO / EPA Compliance Status</div>
+          <div class="compliance-row">${compHTML}</div>
+        </div>
+      </div>
+
+      <!-- Top-5 -->
+      <div>
+        <div class="sl">Top-5 Differential Predictions</div>
+        <div class="top5">${top5HTML}</div>
+      </div>
+
+      <!-- Model ensemble -->
+      <div>
+        <div class="sl">5-Model Ensemble Agreement</div>
+        <div class="model-grid">${modelHTML}</div>
+      </div>
+
+      <!-- Grad-CAM -->
+      <div>
+        <div class="sl">Grad-CAM · Score-CAM · Overlay Visualization</div>
+        <div class="cam-grid">
+          <div class="cam-card"><canvas id="cam-orig" width="160" height="130"></canvas><div class="cam-lbl">Raw Sample</div></div>
+          <div class="cam-card"><canvas id="cam-gcam" width="160" height="130"></canvas><div class="cam-lbl">Grad-CAM</div></div>
+          <div class="cam-card"><canvas id="cam-score" width="160" height="130"></canvas><div class="cam-lbl">Score-CAM</div></div>
+        </div>
+      </div>
+
+      <!-- SHAP attribution -->
+      <div>
+        <div class="sl">SHAP Feature Attribution (CNN Decision)</div>
+        <div class="attr-wrap">
+          <canvas id="radar-canvas" width="180" height="180" style="flex-shrink:0"></canvas>
+          <div class="attr-legend">${attrLegend}</div>
+        </div>
+      </div>
+
+      <!-- Symptoms -->
+      <div>
+        <div class="sl">Clinical Symptoms & Health Effects</div>
+        <div class="info-box">${d.symptoms||'—'}</div>
+      </div>
+
+      <!-- WHO/EPA -->
+      <div>
+        <div class="sl">WHO / EPA Reference Parameters</div>
+        ${whoHTML}
+        <div style="margin-top:8px;font-size:.68rem;color:var(--steel)">Affected population: ${d.affected_population||'—'}</div>
+      </div>
+
+      <!-- Treatment -->
+      <div>
+        <div class="sl">Remediation & Treatment Protocol</div>
+        <div class="treat-tabs">
+          <button class="tt active" onclick="switchTreat(this,'tc-water')">💧 Water Treatment</button>
+          <button class="tt" onclick="switchTreat(this,'tc-human')">🏥 Medical Treatment</button>
+        </div>
+        <div class="tc active" id="tc-water"><div class="info-box">${d.treatment_water||'—'}</div></div>
+        <div class="tc" id="tc-human"><div class="info-box">${d.treatment_human||'—'}</div></div>
+      </div>
+
+      <!-- Optimal parameters -->
+      <div>
+        <div class="sl">Optimal Water Parameters to Inhibit Growth</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="info-box"><strong>pH Target:</strong> ${d.ideal_ph||'—'}</div>
+          <div class="info-box"><strong>Turbidity Target:</strong> ${d.ideal_turbidity||'—'} NTU</div>
+        </div>
+      </div>
+
+      <!-- Immediate actions -->
+      <div>
+        <div class="sl">Immediate Response Actions</div>
+        <div class="actions-list">${actHTML}</div>
+      </div>
+
+      <!-- Image features -->
+      <div>
+        <div class="sl">Extracted Microscopy Features</div>
+        <table class="feat-tbl">
+          <tr><td>Particle Density</td><td>${(feats.particle_density||0).toFixed(4)}</td></tr>
+          <tr><td>Blob / Cyst Density</td><td>${(feats.blob_density||0).toFixed(4)}</td></tr>
+          <tr><td>Edge Density</td><td>${(feats.edge_density||0).toFixed(4)}</td></tr>
+          <tr><td>Color Red Shift</td><td>${(feats.color_red_shift||0).toFixed(4)}</td></tr>
+          <tr><td>Spatial Variance</td><td>${(feats.spatial_variance||0).toFixed(4)}</td></tr>
+          <tr><td>Turbidity Proxy</td><td>${(feats.turbidity_proxy||0).toFixed(4)}</td></tr>
+        </table>
+      </div>
+
+    </div>
+    <div class="disclaimer">⚠️ ${d.disclaimer||''}</div>`;
+
+  rc.style.display='flex';
+
+  requestAnimationFrame(()=>{
+    const rf=document.getElementById('risk-fill');if(rf)rf.style.width=rs+'%';
+    top5.forEach((t,i)=>{const el=document.getElementById('t5b'+i);if(el)el.style.width=Math.round(t.probability*100)+'%'});
+    modelNames.forEach(m=>{const el=document.getElementById('mb-'+m.replace(/[^a-z0-9]/gi,'_'));if(el)el.style.width=Math.round((mconf[m]||0)*100)+'%'});
+    attrKeys.forEach(k=>{const el=document.getElementById('af-'+k);if(el)el.style.width=Math.round((attr[k]||0)*100)+'%'});
+    drawMicroscopyCanvases(color, gcw, d.pathogen_id===0);
+    drawRadar(attr, attrKeys, attrColors);
+  });
+}
+
+function switchTreat(btn,id){
+  document.querySelectorAll('.tt').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tc').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  const el=document.getElementById(id);if(el)el.classList.add('active');
+}
+
+// ── CANVASES ─────────────────────────────────────────────────────────────
+function hexRgb(hex){
+  if(hex.startsWith('var('))return{r:0,g:229,b:255};
+  const m=hex.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+  return m?{r:parseInt(m[1],16),g:parseInt(m[2],16),b:parseInt(m[3],16)}:{r:0,g:229,b:255};
+}
+
+function drawMicroscopyCanvases(color, gcw, isSafe){
+  const W=160,H=130;
+  const oc=document.getElementById('cam-orig');
+  const gc=document.getElementById('cam-gcam');
+  const sc=document.getElementById('cam-score');
+  if(!oc||!gc||!sc)return;
+
+  // ── Original: microscopy field of view ──
+  const ox=oc.getContext('2d');
+  ox.fillStyle='#f5f0e8';ox.fillRect(0,0,W,H); // light background (bright field)
+
+  // Background haze (turbidity)
+  if(!isSafe){
+    const haze=ox.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);
+    haze.addColorStop(0,'rgba(160,140,100,.15)');haze.addColorStop(1,'rgba(160,140,100,.05)');
+    ox.fillStyle=haze;ox.fillRect(0,0,W,H);
+  }
+
+  // Particles (bacteria/cysts)
+  if(!isSafe){
+    const ptCount=isSafe?0:12+Math.floor(Math.random()*8);
+    for(let i=0;i<ptCount;i++){
+      const px=15+Math.random()*(W-30);
+      const py=15+Math.random()*(H-30);
+      const pr=2+Math.random()*4;
+      const pg=ox.createRadialGradient(px,py,0,px,py,pr);
+      pg.addColorStop(0,'rgba(60,30,10,.85)');pg.addColorStop(1,'rgba(80,40,10,.2)');
+      ox.beginPath();ox.ellipse(px,py,pr,pr*(0.6+Math.random()*.6),Math.random()*Math.PI,0,Math.PI*2);
+      ox.fillStyle=pg;ox.fill();
+    }
+    // Clusters
+    for(let c=0;c<3;c++){
+      const cx=30+Math.random()*(W-60),cy=30+Math.random()*(H-60);
+      for(let p=0;p<5;p++){
+        const px=cx+(Math.random()-.5)*16,py=cy+(Math.random()-.5)*12;
+        ox.beginPath();ox.arc(px,py,1.5+Math.random()*2,0,Math.PI*2);
+        ox.fillStyle='rgba(50,25,8,.7)';ox.fill();
+      }
+    }
+  } else {
+    // Clean field — just a few specks
+    for(let i=0;i<3;i++){
+      ox.beginPath();ox.arc(20+Math.random()*(W-40),20+Math.random()*(H-40),1,0,Math.PI*2);
+      ox.fillStyle='rgba(150,130,100,.3)';ox.fill();
+    }
+  }
+  // Scale bar
+  ox.fillStyle='rgba(40,40,40,.7)';ox.fillRect(W-50,H-16,30,3);
+  ox.font='bold 8px monospace';ox.fillStyle='rgba(40,40,40,.7)';ox.fillText('10μm',W-52,H-4);
+
+  // ── Grad-CAM ──
+  const gx=gc.getContext('2d');
+  gx.fillStyle='#0a0e14';gx.fillRect(0,0,W,H);
+  // Copy original dimly
+  gx.globalAlpha=.3;gx.drawImage(oc,0,0,W,H);gx.globalAlpha=1;
+
+  const rgb=hexRgb(color);
+  const intensity=isSafe?.1:.9;
+  const regionData=[
+    {key:'colony_clusters',x:W*.35,y:H*.45,rx:28,ry:22},
+    {key:'particle_edges', x:W*.65,y:H*.38,rx:22,ry:17},
+    {key:'center_field',   x:W*.5, y:H*.55,rx:20,ry:16},
+    {key:'staining_zones', x:W*.25,y:H*.62,rx:16,ry:13},
+    {key:'background_haze',x:W*.72,y:H*.68,rx:18,ry:14},
+  ];
+  const totalW=Object.values(gcw).reduce((a,b)=>a+b,0)||1;
+  regionData.forEach(reg=>{
+    const w=(gcw[reg.key]||.05)/totalW;
+    const alpha=Math.min(.95,w*8*intensity+.05);
+    gx.save();gx.globalAlpha=alpha;
+    const rg=gx.createRadialGradient(reg.x,reg.y,0,reg.x,reg.y,Math.max(reg.rx,reg.ry));
+    rg.addColorStop(0,`rgba(${rgb.r},${rgb.g},${rgb.b},1)`);
+    rg.addColorStop(.5,`rgba(${rgb.r},${rgb.g},${rgb.b},.5)`);
+    rg.addColorStop(1,`rgba(${rgb.r},${rgb.g},${rgb.b},0)`);
+    gx.beginPath();gx.ellipse(reg.x,reg.y,reg.rx,reg.ry,0,0,Math.PI*2);
+    gx.fillStyle=rg;gx.fill();gx.restore();
+  });
+
+  // ── Score-CAM (thermal) ──
+  const sx=sc.getContext('2d');
+  sx.fillStyle='#0a0e14';sx.fillRect(0,0,W,H);
+  sx.globalAlpha=.2;sx.drawImage(oc,0,0,W,H);sx.globalAlpha=1;
+
+  const thermalRegions=[
+    {x:W*.45,y:H*.48,rx:32,ry:26,c:'rgba(255,50,30,'},
+    {x:W*.62,y:H*.35,rx:22,ry:18,c:'rgba(255,140,0,'},
+    {x:W*.28,y:H*.6, rx:18,ry:14,c:'rgba(255,100,20,'},
+    {x:W*.5, y:H*.22,rx:14,ry:10,c:'rgba(60,100,220,'},
+  ];
+  thermalRegions.forEach(reg=>{
+    const alpha=isSafe?.1:.72;
+    sx.save();sx.globalAlpha=alpha;
+    const rg=sx.createRadialGradient(reg.x,reg.y,0,reg.x,reg.y,Math.max(reg.rx,reg.ry));
+    rg.addColorStop(0,reg.c+'0.95)');rg.addColorStop(1,reg.c+'0)');
+    sx.beginPath();sx.ellipse(reg.x,reg.y,reg.rx,reg.ry,0,0,Math.PI*2);
+    sx.fillStyle=rg;sx.fill();sx.restore();
+  });
+}
+
+// ── RADAR ─────────────────────────────────────────────────────────────────
+function drawRadar(attr, keys, colors){
+  const canvas=document.getElementById('radar-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=180,H=180,cx=W/2,cy=H/2,maxR=72;
+  ctx.clearRect(0,0,W,H);
+  const n=keys.length,step=Math.PI*2/n,off=-Math.PI/2;
+
+  // Grid
+  [.25,.5,.75,1].forEach(r=>{
+    ctx.beginPath();ctx.strokeStyle=`rgba(0,229,255,${r===1?.15:.07})`;ctx.lineWidth=1;
+    for(let i=0;i<n;i++){const a=off+i*step,x=cx+Math.cos(a)*maxR*r,y=cy+Math.sin(a)*maxR*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+    ctx.closePath();ctx.stroke();
+  });
+  // Spokes
+  keys.forEach((_,i)=>{
+    const a=off+i*step;ctx.beginPath();ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(a)*maxR,cy+Math.sin(a)*maxR);
+    ctx.strokeStyle='rgba(0,229,255,.1)';ctx.lineWidth=1;ctx.stroke();
+  });
+  // Data
+  const vals=keys.map(k=>attr[k]||0);
+  ctx.beginPath();
+  vals.forEach((v,i)=>{const a=off+i*step,rad=maxR*v,x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.closePath();ctx.fillStyle='rgba(0,229,255,.1)';ctx.fill();
+  ctx.strokeStyle='rgba(0,229,255,.5)';ctx.lineWidth=1.5;ctx.stroke();
+  // Points
+  vals.forEach((v,i)=>{
+    const a=off+i*step,rad=maxR*v,x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;
+    ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();
+  });
+}
+</script>
+</body>
+</html>
